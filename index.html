@@ -85,6 +85,10 @@ h2{margin:10px 0 4px}h2+p{margin:0;font-size:.85rem}h2~.box{padding:8px;margin:6
 .qm{display:inline-block;min-width:1.5em;height:1.3em;line-height:1.2em;text-align:center;vertical-align:middle;border:2px solid var(--ink);border-radius:4px}
 .gone{position:relative;display:inline-block;opacity:.55;text-decoration:none}
 .gone::after{content:"";position:absolute;left:0;right:0;top:48%;border-top:3px solid var(--ink);transform:rotate(-45deg)}
+main{--z:1;zoom:var(--z)}
+@media(min-width:900px){main{--z:1.3}.pics{font-size:2.8rem}}
+@media(min-width:1400px) and (min-height:850px){main{--z:1.55}}
+#climb{max-height:calc(62vh / var(--z))}
 </style>
 </head>
 <body>
@@ -279,10 +283,11 @@ function show(){
   b.className=ok?'ok':'no';if(ok&&boxes[0])boxes[0].textContent=x.a;mark(ok);
  });
 }
+const zoomed=()=>parseFloat(getComputedStyle($).zoom)||1;
 function fly(el,from){
  if(still()||!el.animate)return;
  const to=el.getBoundingClientRect();
- el.animate([{transform:`translate(${from.left-to.left}px,${from.top-to.top}px)`},{transform:'none'}],{duration:220,easing:'ease-out'});
+ el.animate([{transform:`translate(${(from.left-to.left)/zoomed()}px,${(from.top-to.top)/zoomed()}px)`},{transform:'none'}],{duration:220,easing:'ease-out'});
 }
 function builder(x){
  const pool=[...$.querySelectorAll('#opts button')],slots=[...$.querySelectorAll('.slot')],pick=document.getElementById('pick');
@@ -323,7 +328,7 @@ function builder(x){
    if(locked)return;
    const sx=e.clientX,sy=e.clientY;let moved=false;
    c.setPointerCapture(e.pointerId);
-   c.onpointermove=m=>{const dx=m.clientX-sx,dy=m.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){c.style.transform=`translate(${dx}px,${dy}px) scale(1.08)`;c.style.zIndex=9}};
+   c.onpointermove=m=>{const dx=m.clientX-sx,dy=m.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(moved){c.style.transform=`translate(${dx/zoomed()}px,${dy/zoomed()}px) scale(1.08)`;c.style.zIndex=9}};
    c.onpointercancel=()=>{c.onpointermove=c.onpointerup=null;draw()};
    c.onpointerup=u=>{
     c.onpointermove=c.onpointerup=null;
